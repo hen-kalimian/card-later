@@ -20,6 +20,7 @@ button[aria-pressed=true]{background:#FBC5D6;color:#5c0f33;border-color:#D14175;
 </style></head><body>
 <header><h1>שמירת כרטיס וחיוב עתידי</h1><p>הכרטיס מוקלד רק בדף המאובטח של קארדקום</p></header>
 <main>
+<p class="box" id="wait" role="status" hidden>הדף נפתח...</p>
 <form class="box" id="login" hidden><h2>כניסה לצוות</h2><label>קוד כניסה<input id="code" type="password" autocomplete="current-password" dir="ltr" required></label><p class="err" role="alert" hidden></p><button class="go">כניסה</button></form>
 <div id="app" hidden>
 <div class="draft" id="draft" hidden><b>מצב טיוטה.</b> אף כרטיס לא יחויב, ואפשר לפתוח דף תשלום רק עד 10 ₪.</div>
@@ -42,7 +43,9 @@ let S=sessionStorage.getItem('cl_s')||'',type='pay',n=1,cur=null;
 const ST={wait:'ממתין לכרטיס',saved:'הכרטיס נשמר',date:'צריך תאריך חדש',charging:'בתהליך חיוב',done:'חויב',failed:'לא עבר',cancel:'בוטל',rec:'הוראת קבע פעילה',check:'לבדוק בקארדקום'};
 async function api(b){let r;try{r=await(await fetch(API,{method:'POST',body:JSON.stringify({...b,s:S})})).json()}catch{return{ok:false,error:'אין תשובה מהמערכת. בדקי את החיבור, ואז רענני את הרשימה.'}}if(r.login){S='';sessionStorage.removeItem('cl_s');show()}return r}
 const err=(e,t)=>{e.textContent=t||'';e.hidden=!t};
-function show(){$('login').hidden=!!S;$('app').hidden=!S;if(S)load(true)}
+// קישור צוות: הקוד נמצא אחרי ה-# בכתובת, ולכן הדפדפן לא שולח אותו לאתר
+const K=(location.hash.match(/k=([\w-]+)/)||[])[1];let auto=0;
+async function show(){if(!S&&K&&auto<3){auto++;$('app').hidden=true;$('login').hidden=true;$('wait').hidden=false;const r=await api({action:'login',code:K});$('wait').hidden=true;if(r.ok){S=r.s;sessionStorage.setItem('cl_s',S)}else err($('login').querySelector('.err'),r.error)}$('login').hidden=!!S;$('app').hidden=!S;if(S)load(true)}
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 $('login').onsubmit=async e=>{e.preventDefault();const b=e.submitter||$('login').querySelector('button'),er=$('login').querySelector('.err');b.disabled=true;const r=await api({action:'login',code:$('code').value.trim().toUpperCase()});b.disabled=false;if(!r.ok)return err(er,r.error);err(er);$('code').value='';S=r.s;sessionStorage.setItem('cl_s',S);show()};
 function nums(){const m=type==='rec'?8:12;fl();if(n>m)n=m;$('n').replaceChildren(...Array.from({length:m},(_,i)=>{const b=el('button','',i+1);b.type='button';b.setAttribute('aria-pressed',i+1===n);b.onclick=()=>{n=i+1;nums()};return b}));$('nl').textContent=type==='rec'?'מספר חיובים, אחד בכל חודש':'מספר תשלומים';sum()}
@@ -72,6 +75,6 @@ function row(d){const x=el('div','row'),t=el('div','top');t.append(el('b','',d.n
  if(['date','failed'].includes(d.st)||(d.st==='saved'&&d.type==='pay')){btn(d.st==='saved'?'שינוי תאריך':'בחירת תאריך חדש',b=>{const i=el('input');i.type='date';i.min=iso(1);i.max=iso(365);i.value=d.date>=i.min?d.date:'';i.setAttribute('aria-label','תאריך חיוב חדש');const s=el('button','','שמירת התאריך');s.type='button';s.onclick=()=>i.value&&act(s,{action:'redate',date:i.value});b.replaceWith(i,s)})}
  if(['wait','saved','date','failed','check'].includes(d.st)){let sure=false;btn('ביטול',b=>{if(!sure){sure=true;b.textContent='לחצי שוב לביטול';setTimeout(()=>{sure=false;if(b.isConnected)b.textContent='ביטול'},4000);return}act(b,{action:'cancel'})})}
  if(a.children.length)x.append(a);if(d.log.length){const q=el('details');q.append(el('summary','','מה קרה עד עכשיו'));d.log.forEach(l=>q.append(el('div','muted',l[0]+' '+l[1])));x.append(q)}return x}
-async function load(check){const b=$('ref');b.disabled=true;b.textContent='מתעדכן...';const r=await api({action:'list',check:!!check});b.disabled=false;b.textContent='רענון';if(!r.ok)return err($('le'),r.error);err($('le'));$('draft').hidden=r.live;$('rows').replaceChildren(...(r.rows.length?r.rows.map(row):[el('p','muted','עוד אין עסקאות.')]))}
+async function load(check){const b=$('ref');b.disabled=true;b.textContent='מתעדכן...';const r=await api({action:'list',check:!!check});b.disabled=false;b.textContent='רענון';if(!r.ok)return err($('le'),r.error);auto=0;err($('le'));$('draft').hidden=r.live;$('rows').replaceChildren(...(r.rows.length?r.rows.map(row):[el('p','muted','עוד אין עסקאות.')]))}
 $('ref').onclick=()=>load(true);dates();nums();note();show();
 </script></body></html>
