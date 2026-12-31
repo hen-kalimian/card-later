@@ -14,14 +14,14 @@ button[aria-pressed=true]{background:#FBC5D6;color:#5c0f33;border-color:#D14175;
 .err{color:#a3123f;font-weight:500;margin:0 0 10px}.draft{background:#FFF3CF;border-radius:14px;padding:12px 14px;margin-bottom:16px;text-align:center}
 .row{border-top:1px solid #FDE1EA;padding:14px 0}.row:first-child{border-top:0;padding-top:0}.top{display:flex;justify-content:space-between;gap:10px;align-items:start}.top b{font-weight:600;font-size:18px}
 .st{border-radius:20px;padding:2px 11px;font-size:15px;font-weight:500;white-space:nowrap;background:#eee}.st.saved,.st.wait{background:#E1F0FA}.st.done,.st.rec{background:#CFEFE6}.st.failed,.st.date,.st.check{background:#FFDCD6}
-.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}.acts button{font-size:15px;min-height:42px}.acts input{width:auto;margin:0;min-height:42px}.msg{color:#a3123f}.muted{color:#6d5863;font-size:15px}details summary{cursor:pointer;font-size:15px;color:#6d5863;padding:6px 0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}.acts button{font-size:15px;min-height:42px}.acts input{width:auto;margin:0;min-height:42px}.msg{color:#a3123f}.sure{background:#FDE1EA;border-radius:14px;padding:14px;margin-top:10px;text-align:center}.sure .acts{justify-content:center}.sure .yes{background:#B8236B;color:#fff;border-color:#B8236B}.muted{color:#6d5863;font-size:15px}details summary{cursor:pointer;font-size:15px;color:#6d5863;padding:6px 0}
 .head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.head h2{margin:0}
 @media(max-width:560px){.two{grid-template-columns:1fr}main{padding:12px}h1{font-size:24px}}
 </style></head><body>
 <header><p class="team">קישור לצוות בלבד</p><h1>שמירת כרטיס וחיוב עתידי</h1><p>הכרטיס מוקלד רק בדף המאובטח של קארדקום</p></header>
 <main>
 <p class="box" id="wait" role="status" hidden>הדף נפתח...</p>
-<form class="box" id="login" hidden><h2>כניסה לצוות</h2><label>קוד כניסה<input id="code" type="password" autocomplete="current-password" dir="ltr" required></label><p class="err" role="alert" hidden></p><button class="go">כניסה</button></form>
+<form class="box" id="login" hidden><h2>כניסה לצוות</h2><p>בפעם הראשונה במכשיר הזה, פתחי את הקישור המלא שקיבלת מחן. מהפעם הבאה הדף ייפתח ישר.</p><label>קוד כניסה<input id="code" type="password" autocomplete="current-password" dir="ltr" required></label><p class="err" role="alert" hidden></p><button class="go">כניסה</button></form>
 <div id="app" hidden>
 <div class="draft" id="draft" hidden><b>מצב טיוטה.</b> אף כרטיס לא יחויב, ואפשר לפתוח דף תשלום רק עד 10 ₪.</div>
 <form class="box" id="f" novalidate><h2>עסקה חדשה</h2>
@@ -44,10 +44,12 @@ const ST={wait:'ממתין לכרטיס',saved:'הכרטיס נשמר',date:'צ�
 async function api(b){let r;try{r=await(await fetch(API,{method:'POST',body:JSON.stringify({...b,s:S})})).json()}catch{return{ok:false,error:'אין תשובה מהמערכת. בדקי את החיבור, ואז רענני את הרשימה.'}}if(r.login){S='';sessionStorage.removeItem('cl_s');show()}return r}
 const err=(e,t)=>{e.textContent=t||'';e.hidden=!t};
 // קישור צוות: הקוד נמצא אחרי ה-# בכתובת, ולכן הדפדפן לא שולח אותו לאתר
-const K=(location.hash.match(/k=([\w-]+)/)||[])[1];let auto=0;
-async function show(){if(!S&&K&&auto<3){auto++;$('app').hidden=true;$('login').hidden=true;$('wait').hidden=false;const r=await api({action:'login',code:K});$('wait').hidden=true;if(r.ok){S=r.s;sessionStorage.setItem('cl_s',S)}else err($('login').querySelector('.err'),r.error)}$('login').hidden=!!S;$('app').hidden=!S;if(S)load(true)}
+// המכשיר זוכר את הכניסה, כדי שהקיצור בדף הצוות (שהוא ציבורי) לא יכיל את הקוד
+const mem={get(){try{return localStorage.getItem('cl_k')||''}catch{return''}},set(v){try{v?localStorage.setItem('cl_k',v):localStorage.removeItem('cl_k')}catch{}}};
+let K=(location.hash.match(/k=([\w-]+)/)||[])[1]||mem.get(),auto=0;
+async function show(){if(!S&&K&&auto<3){auto++;$('app').hidden=true;$('login').hidden=true;$('wait').hidden=false;const r=await api({action:'login',code:K});$('wait').hidden=true;if(r.ok){S=r.s;mem.set(K);sessionStorage.setItem('cl_s',S)}else if(/הקוד לא נכון/.test(r.error)){mem.set('');K='';err($('login').querySelector('.err'),'הקישור הוחלף. צריך לבקש מחן את הקישור החדש.')}else err($('login').querySelector('.err'),r.error)}$('login').hidden=!!S;$('app').hidden=!S;if(S)load(true)}
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-$('login').onsubmit=async e=>{e.preventDefault();const b=e.submitter||$('login').querySelector('button'),er=$('login').querySelector('.err');b.disabled=true;const r=await api({action:'login',code:$('code').value.trim().toUpperCase()});b.disabled=false;if(!r.ok)return err(er,r.error);err(er);$('code').value='';S=r.s;sessionStorage.setItem('cl_s',S);show()};
+$('login').onsubmit=async e=>{e.preventDefault();const b=e.submitter||$('login').querySelector('button'),er=$('login').querySelector('.err');b.disabled=true;const cv=$('code').value.trim().toUpperCase(),r=await api({action:'login',code:cv});b.disabled=false;if(!r.ok)return err(er,r.error);err(er);$('code').value='';K=cv;mem.set(cv);S=r.s;sessionStorage.setItem('cl_s',S);show()};
 function nums(){const m=type==='rec'?8:12;fl();if(n>m)n=m;$('n').replaceChildren(...Array.from({length:m},(_,i)=>{const b=el('button','',i+1);b.type='button';b.setAttribute('aria-pressed',i+1===n);b.onclick=()=>{n=i+1;nums()};return b}));$('nl').textContent=type==='rec'?'מספר חיובים, אחד בכל חודש':'מספר תשלומים';sum()}
 const total=()=>num('total');
 function sum(){const t=total(),ag=Math.round(t*100),s=$('sum');if(!(ag>0)){s.textContent='כתבי סכום מלא, ואחשב כמה יוצא בכל חודש';return}
@@ -71,9 +73,10 @@ function row(d){const x=el('div','row'),t=el('div','top');t.append(el('b','',d.n
  if(d.exp)x.append(el('div','muted','תוקף הכרטיס '+d.exp+(d.last4?', מסתיים ב-'+d.last4:'')));if(d.warn)x.append(el('div','msg',d.warn));if(d.msg)x.append(el('div','msg',d.msg));if(d.st==='rec')x.append(el('div','muted','מנוהלת בקארדקום, הוראה מספר '+d.recId));
  const a=el('div','acts'),btn=(t,f)=>{const b=el('button','',t);b.type='button';b.onclick=()=>f(b);a.append(b);return b};
  if(d.st==='wait'&&okUrl(d.url)){btn('להקלדת הכרטיס',()=>window.open(d.url,'_blank','noopener'));btn('העתקת הקישור',b=>copy(b,d.url))}
- const act=async(b,q)=>{b.disabled=true;const r=await api({...q,id:d.id});err($('le'),r.ok?'':r.error);load()};
+ const act=async(b,q)=>{b.disabled=true;const r=await api({...q,id:d.id});await load();if(!r.ok)err($('le'),r.error)};
  if(['date','failed'].includes(d.st)||(d.st==='saved'&&d.type==='pay')){btn(d.st==='saved'?'שינוי תאריך':'בחירת תאריך חדש',b=>{const i=el('input');i.type='date';i.min=iso(1);i.max=iso(365);i.value=d.date>=i.min?d.date:'';i.setAttribute('aria-label','תאריך חיוב חדש');const s=el('button','','שמירת התאריך');s.type='button';s.onclick=()=>i.value&&act(s,{action:'redate',date:i.value});b.replaceWith(i,s)})}
- if(['wait','saved','date','failed','check'].includes(d.st)){let sure=false;btn('ביטול',b=>{if(!sure){sure=true;b.textContent='לחצי שוב לביטול';setTimeout(()=>{sure=false;if(b.isConnected)b.textContent='ביטול'},4000);return}act(b,{action:'cancel'})})}
+ if(['wait','saved','date','failed','check'].includes(d.st)){let sure=false;btn('ביטול החיוב',b=>{if(!sure){sure=true;b.textContent='לחצי שוב לביטול';setTimeout(()=>{sure=false;if(b.isConnected)b.textContent='ביטול החיוב'},4000);return}act(b,{action:'cancel'})})}
+ if(d.st!=='charging')btn('מחיקת הזמנה',b=>{const live=['wait','saved','date','failed','check'].includes(d.st),q=el('div','sure'),ac=el('div','acts'),y=el('button','yes','כן, למחוק'),no=el('button','','לא');y.type=no.type='button';q.setAttribute('role','alertdialog');q.setAttribute('aria-label','האם את בטוחה?');q.append(el('b','','האם את בטוחה?'),el('div','',d.st==='rec'?'השורה תימחק מהרשימה בלבד. הוראת הקבע תמשיך לפעול, ומבטלים אותה בקארדקום.':d.st==='done'?'השורה תימחק מהרשימה. התשלום שכבר ירד לא יוחזר.':(live?'החיוב העתידי יבוטל וההזמנה תימחק מהרשימה.':'ההזמנה תימחק מהרשימה.')+(d.paid?' המקדמה ששולמה לא תוחזר.':'')),ac);ac.append(y,no);b.hidden=true;x.append(q);no.onclick=()=>{q.remove();b.hidden=false;b.focus()};y.onclick=()=>act(y,{action:'hide'});no.focus()});
  if(a.children.length)x.append(a);if(d.log.length){const q=el('details');q.append(el('summary','','מה קרה עד עכשיו'));d.log.forEach(l=>q.append(el('div','muted',l[0]+' '+l[1])));x.append(q)}return x}
 async function load(check){const b=$('ref');b.disabled=true;b.textContent='מתעדכן...';const r=await api({action:'list',check:!!check});b.disabled=false;b.textContent='רענון';if(!r.ok)return err($('le'),r.error);auto=0;err($('le'));$('draft').hidden=r.live;$('rows').replaceChildren(...(r.rows.length?r.rows.map(row):[el('p','muted','עוד אין עסקאות.')]))}
 $('ref').onclick=()=>load(true);dates();nums();note();show();
