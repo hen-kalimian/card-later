@@ -1,0 +1,77 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>שמירת כרטיס וחיוב עתידי</title><link rel="stylesheet" href="fonts/fonts.css">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#FFF7FA;color:#3a2b33;font:400 17px/1.5 Rubik,Arial,sans-serif}
+header{background:linear-gradient(135deg,#FDE1EA,#E3F5F1);padding:22px 16px;text-align:center}h1{font-weight:800;font-size:27px;margin:0}header p{margin:4px 0 0}
+main{max-width:720px;margin:0 auto;padding:16px}.box{background:#fff;border:1px solid #FBC5D6;border-radius:18px;padding:18px;margin-bottom:16px}
+h2{font-weight:800;font-size:21px;margin:0 0 12px}label,.lb{display:block;font-weight:500;margin-bottom:12px}input{display:block;width:100%;min-height:48px;margin-top:4px;padding:9px 12px;border:1px solid #d9b9c6;border-radius:12px;background:#fff;color:inherit;font:400 17px Rubik,Arial,sans-serif}
+input[dir=ltr]{text-align:right}input:focus-visible,button:focus-visible{outline:3px solid #8fd3c6;outline-offset:1px}.chk{display:flex;gap:10px;align-items:start;margin-bottom:14px;min-height:44px}.chk input{width:24px;height:24px;min-height:24px;margin:2px 0 0;flex:none;accent-color:#B8236B}.chk small{display:block;font-weight:400;font-size:15px;color:#6d5863}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}.nums{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
+button{font:500 17px Rubik,Arial,sans-serif;border-radius:14px;border:1px solid #FBC5D6;background:#fff;color:#8c1c50;min-height:46px;padding:8px 14px;cursor:pointer;text-align:center}
+button[aria-pressed=true]{background:#FBC5D6;color:#5c0f33;border-color:#D14175;font-weight:600}.nums button{min-width:46px;padding:8px}.seg small{display:block;font-weight:400;font-size:14px}
+.go{display:block;width:100%;background:#B8236B;border-color:#B8236B;color:#fff;font-weight:600;font-size:19px;min-height:54px}.go:disabled{opacity:.55;cursor:default}
+.sum{background:#E3F5F1;border-radius:14px;padding:14px;text-align:center;margin:6px 0 14px}.sum b{display:block;font-weight:800;font-size:22px}
+.note{background:#FDE1EA;border-radius:14px;padding:12px 14px;margin:0 0 14px;font-weight:500}
+.err{color:#a3123f;font-weight:500;margin:0 0 10px}.draft{background:#FFF3CF;border-radius:14px;padding:12px 14px;margin-bottom:16px;text-align:center}
+.row{border-top:1px solid #FDE1EA;padding:14px 0}.row:first-child{border-top:0;padding-top:0}.top{display:flex;justify-content:space-between;gap:10px;align-items:start}.top b{font-weight:600;font-size:18px}
+.st{border-radius:20px;padding:2px 11px;font-size:15px;font-weight:500;white-space:nowrap;background:#eee}.st.saved,.st.wait{background:#E1F0FA}.st.done,.st.rec{background:#CFEFE6}.st.failed,.st.date,.st.check{background:#FFDCD6}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}.acts button{font-size:15px;min-height:42px}.acts input{width:auto;margin:0;min-height:42px}.msg{color:#a3123f}.muted{color:#6d5863;font-size:15px}details summary{cursor:pointer;font-size:15px;color:#6d5863;padding:6px 0}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.head h2{margin:0}
+@media(max-width:560px){.two{grid-template-columns:1fr}main{padding:12px}h1{font-size:24px}}
+</style></head><body>
+<header><h1>שמירת כרטיס וחיוב עתידי</h1><p>הכרטיס מוקלד רק בדף המאובטח של קארדקום</p></header>
+<main>
+<form class="box" id="login" hidden><h2>כניסה לצוות</h2><label>קוד כניסה<input id="code" type="password" autocomplete="current-password" dir="ltr" required></label><p class="err" role="alert" hidden></p><button class="go">כניסה</button></form>
+<div id="app" hidden>
+<div class="draft" id="draft" hidden><b>מצב טיוטה.</b> אף כרטיס לא יחויב, ואפשר לפתוח דף תשלום רק עד 10 ₪.</div>
+<form class="box" id="f" novalidate><h2>עסקה חדשה</h2>
+<div class="two"><label>שם הלקוחה<input id="name" autocomplete="off"></label><label>טלפון<input id="phone" type="tel" dir="ltr" autocomplete="off"></label><label>מייל<input id="email" type="email" dir="ltr" autocomplete="off"></label><label>עבור מה<input id="what" placeholder="למשל: תוכנית ההכשרה" autocomplete="off"></label></div>
+<label>מקדמה לתשלום היום, בשקלים (לא חובה)<input id="dep" inputmode="decimal" dir="ltr" placeholder="אין מקדמה? להשאיר ריק" autocomplete="off"></label>
+<p class="note" id="note" aria-live="polite"></p>
+<div class="lb">איך לחייב<div class="seg" id="type"><button type="button" data-v="pay" aria-pressed="true">תשלומים רגילים<small>עד 12</small></button><button type="button" data-v="rec" aria-pressed="false">הוראת קבע<small>עד 8 חיובים</small></button></div></div>
+<div class="two"><label><span id="tl">סכום מלא בשקלים</span><input id="total" inputmode="decimal" dir="ltr" autocomplete="off"></label><label>תאריך החיוב הראשון<input id="date" type="date"></label></div>
+<div class="lb"><span id="nl">מספר תשלומים</span><div class="nums" id="n"></div></div>
+<div class="sum" aria-live="polite" id="sum"></div>
+<label class="chk" id="fw"><input type="checkbox" id="full"><span>לבדוק גם שיש מסגרת לסכום<small id="fl"></small></span></label>
+<p class="err" role="alert" hidden></p><button class="go">פתיחת דף לשמירת הכרטיס</button></form>
+<div class="box" id="ready" hidden><h2>הדף מוכן</h2><p id="rt"></p><div class="acts"><button type="button" class="go" id="open">להקלדת הכרטיס עכשיו</button><button type="button" id="copy">להעתקת הקישור ללקוחה</button><button type="button" id="again">עסקה נוספת</button></div></div>
+<div class="box"><div class="head"><h2>הרשימה</h2><button type="button" id="ref">רענון</button></div><p class="err" role="alert" id="le" hidden></p><div id="rows"></div></div>
+</div></main>
+<script>
+const API='https://script.google.com/macros/s/AKfycbyQL1mWyDpp-TqK1cv1s7gJx-fx6Nq6fkLQiYv3z2A4VQDGeAfY5Sqly3x-Mbp7V7ba/exec',$=i=>document.getElementById(i),fmt=n=>Number(n).toLocaleString('he-IL',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})+' ₪',dm=s=>s.split('-').reverse().join('.');
+let S=sessionStorage.getItem('cl_s')||'',type='pay',n=1,cur=null;
+const ST={wait:'ממתין לכרטיס',saved:'הכרטיס נשמר',date:'צריך תאריך חדש',charging:'בתהליך חיוב',done:'חויב',failed:'לא עבר',cancel:'בוטל',rec:'הוראת קבע פעילה',check:'לבדוק בקארדקום'};
+async function api(b){let r;try{r=await(await fetch(API,{method:'POST',body:JSON.stringify({...b,s:S})})).json()}catch{return{ok:false,error:'אין תשובה מהמערכת. בדקי את החיבור, ואז רענני את הרשימה.'}}if(r.login){S='';sessionStorage.removeItem('cl_s');show()}return r}
+const err=(e,t)=>{e.textContent=t||'';e.hidden=!t};
+function show(){$('login').hidden=!!S;$('app').hidden=!S;if(S)load(true)}
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+$('login').onsubmit=async e=>{e.preventDefault();const b=e.submitter||$('login').querySelector('button'),er=$('login').querySelector('.err');b.disabled=true;const r=await api({action:'login',code:$('code').value.trim().toUpperCase()});b.disabled=false;if(!r.ok)return err(er,r.error);err(er);$('code').value='';S=r.s;sessionStorage.setItem('cl_s',S);show()};
+function nums(){const m=type==='rec'?8:12;fl();if(n>m)n=m;$('n').replaceChildren(...Array.from({length:m},(_,i)=>{const b=el('button','',i+1);b.type='button';b.setAttribute('aria-pressed',i+1===n);b.onclick=()=>{n=i+1;nums()};return b}));$('nl').textContent=type==='rec'?'מספר חיובים, אחד בכל חודש':'מספר תשלומים';sum()}
+const total=()=>num('total');
+function sum(){const t=total(),ag=Math.round(t*100),s=$('sum');if(!(ag>0)){s.textContent='כתבי סכום מלא, ואחשב כמה יוצא בכל חודש';return}
+ const m=ag/n/100,even=ag%n===0,w=type==='rec'?(n===1?'חיוב אחד':n+' חיובים'):(n===1?'תשלום אחד':n+' תשלומים');s.replaceChildren();
+ if(type==='rec'&&!even){const lo=Math.floor(t/n)*n,hi=lo+n;s.append(el('b','','הסכום לא מתחלק שווה ל-'+n),el('span','','בהוראת קבע כל החיובים זהים. אפשר לכתוב '+(lo?fmt(lo)+' או ':'')+fmt(hi)+'.'));return}
+ if(dep()>0)s.append(el('span','','היום: מקדמה של '+fmt(dep())));s.append(el('b','',n===1?fmt(t)+' ב'+w:w+(even?' של ':' של כ-')+fmt(Math.round(m*100)/100)+' בחודש'),el('span','',(dep()>0?'יתרה '+fmt(t)+', סך הכול העסקה '+fmt(t+dep()):'סך הכול '+fmt(t))+($('date').value?', חיוב ראשון ב-'+dm($('date').value):'')))}
+const fl=()=>$('fl').textContent=$('full').checked?(type==='rec'?'סכום של חודש אחד ייתפס זמנית אצל הלקוחה. אין לה מסגרת? הכרטיס יידחה.':'הסכום המלא ייתפס זמנית אצל הלקוחה. אין לה מסגרת? הכרטיס יידחה.'):'לא מסומן: ייתפס זמנית רק 1 ₪.';
+const num=i=>Number($(i).value.replace(/[,\s₪]/g,'')),dep=()=>num('dep');
+function note(){const d=dep(),h=d>0,x=$('note');$('fw').hidden=h;$('tl').textContent=h?'היתרה לחיוב העתידי, בשקלים':'סכום מלא בשקלים';goText();x.hidden=!h&&$('full').checked;x.textContent=h?'המקדמה, '+fmt(d)+', תיגבה היום. באותה הקלדה הכרטיס יישמר ליתרה.':'על מנת לבצע עסקה עתידית, יש לבדוק כעת את כרטיס האשראי בשקל אחד. השקל לא נגבה.'}
+const goText=()=>$('f').querySelector('.go').textContent=dep()>0?'פתיחת דף לתשלום המקדמה':'פתיחת דף לשמירת הכרטיס';
+$('full').onchange=()=>{fl();note()};$('dep').oninput=()=>{note();sum()};
+$('type').onclick=e=>{const b=e.target.closest('button');if(!b)return;type=b.dataset.v;[...$('type').children].forEach(x=>x.setAttribute('aria-pressed',x===b));nums()};$('total').oninput=$('date').oninput=sum;
+$('f').onsubmit=async e=>{e.preventDefault();const b=$('f').querySelector('.go'),er=$('f').querySelector('.err');err(er);b.disabled=true;b.textContent='הדף נפתח...';const r=await api({action:'create',full:$('full').checked,type,n,total:total(),dep:dep(),date:$('date').value,...Object.fromEntries(['name','phone','email','what'].map(k=>[k,$(k).value]))});b.disabled=false;goText();if(!r.ok)return err(er,r.error);cur=r.row;$('rt').textContent=cur.name+', '+line(cur)+(cur.dep?'. המקדמה תיגבה ברגע שהכרטיס יוקלד.':'. היום לא יורד חיוב.');$('ready').hidden=false;$('f').hidden=true;$('ready').scrollIntoView({block:'center'});load()};
+const line=d=>(d.dep?'מקדמה '+fmt(d.dep)+(d.paid?' (שולמה)':' (עוד לא שולמה)')+', ואז ':'')+(d.type==='rec'?(d.n===1?'הוראת קבע, חיוב אחד':'הוראת קבע, '+d.n+' חיובים'):(d.n===1?'תשלום אחד':d.n+' תשלומים'))+(d.n>1?(Math.round(d.total*100)%d.n?' של כ-':' של ')+fmt(Math.round(d.month*100)/100):'')+', סך הכול '+fmt(d.total)+', מתאריך '+dm(d.date);
+const okUrl=u=>/^https:\/\/secure\.cardcom\.solutions\//.test(u);
+async function copy(b,u){try{await navigator.clipboard.writeText(u);const t=b.textContent;b.textContent='הקישור הועתק';setTimeout(()=>b.textContent=t,1800)}catch{prompt('העתיקי את הקישור:',u)}}
+$('open').onclick=()=>okUrl(cur.url)&&window.open(cur.url,'_blank','noopener');$('copy').onclick=e=>copy(e.currentTarget,cur.url);
+$('again').onclick=()=>{$('f').reset();n=1;type='pay';[...$('type').children].forEach((x,i)=>x.setAttribute('aria-pressed',!i));dates();nums();note();$('ready').hidden=true;$('f').hidden=false;$('name').focus()};
+const iso=k=>{const d=new Date(Date.now()+k*864e5);return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jerusalem'}).format(d)};function dates(){$('date').min=iso(1);$('date').max=iso(365)}
+function row(d){const x=el('div','row'),t=el('div','top');t.append(el('b','',d.name),el('span','st '+d.st,ST[d.st]||d.st));x.append(t,el('div','',d.what),el('div','',line(d)));
+ if(d.exp)x.append(el('div','muted','תוקף הכרטיס '+d.exp+(d.last4?', מסתיים ב-'+d.last4:'')));if(d.warn)x.append(el('div','msg',d.warn));if(d.msg)x.append(el('div','msg',d.msg));if(d.st==='rec')x.append(el('div','muted','מנוהלת בקארדקום, הוראה מספר '+d.recId));
+ const a=el('div','acts'),btn=(t,f)=>{const b=el('button','',t);b.type='button';b.onclick=()=>f(b);a.append(b);return b};
+ if(d.st==='wait'&&okUrl(d.url)){btn('להקלדת הכרטיס',()=>window.open(d.url,'_blank','noopener'));btn('העתקת הקישור',b=>copy(b,d.url))}
+ const act=async(b,q)=>{b.disabled=true;const r=await api({...q,id:d.id});err($('le'),r.ok?'':r.error);load()};
+ if(['date','failed'].includes(d.st)||(d.st==='saved'&&d.type==='pay')){btn(d.st==='saved'?'שינוי תאריך':'בחירת תאריך חדש',b=>{const i=el('input');i.type='date';i.min=iso(1);i.max=iso(365);i.value=d.date>=i.min?d.date:'';i.setAttribute('aria-label','תאריך חיוב חדש');const s=el('button','','שמירת התאריך');s.type='button';s.onclick=()=>i.value&&act(s,{action:'redate',date:i.value});b.replaceWith(i,s)})}
+ if(['wait','saved','date','failed','check'].includes(d.st)){let sure=false;btn('ביטול',b=>{if(!sure){sure=true;b.textContent='לחצי שוב לביטול';setTimeout(()=>{sure=false;if(b.isConnected)b.textContent='ביטול'},4000);return}act(b,{action:'cancel'})})}
+ if(a.children.length)x.append(a);if(d.log.length){const q=el('details');q.append(el('summary','','מה קרה עד עכשיו'));d.log.forEach(l=>q.append(el('div','muted',l[0]+' '+l[1])));x.append(q)}return x}
+async function load(check){const b=$('ref');b.disabled=true;b.textContent='מתעדכן...';const r=await api({action:'list',check:!!check});b.disabled=false;b.textContent='רענון';if(!r.ok)return err($('le'),r.error);err($('le'));$('draft').hidden=r.live;$('rows').replaceChildren(...(r.rows.length?r.rows.map(row):[el('p','muted','עוד אין עסקאות.')]))}
+$('ref').onclick=()=>load(true);dates();nums();note();show();
+</script></body></html>
